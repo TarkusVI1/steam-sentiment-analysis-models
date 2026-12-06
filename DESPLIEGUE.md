@@ -71,21 +71,24 @@ El archivo `.github/workflows/ci-cd.yml` hace en cada push a `main`: pruebas →
 la sube a `ghcr.io/tarkusvi1/steam-sentiment-analysis-models` → la despliega por SSH.
 
 1. En GitHub, en **este** repositorio: **Settings → Secrets and variables → Actions → New repository
-   secret**, crea los mismos tres secretos que ya tiene el repositorio de la API:
+   secret**, crea los secretos que ya tiene el repositorio de la API y el secreto `APP_ENV_FILE`:
 
    | Secreto | Valor |
    |---------|-------|
    | `SSH_HOST` | IP o dominio del servidor |
    | `SSH_USER` | usuario SSH |
    | `SSH_KEY` | clave privada SSH |
+   | `APP_ENV_FILE` | Contenido del `.env` de este servicio, con las variables que quieras configurar |
 
-   (`GITHUB_TOKEN` lo pone GitHub automáticamente. **No** hace falta `DB_CONNECTION_STRING`.)
+   Crea también la variable de repositorio `DEPLOY_PATH` en **Settings → Secrets and variables →
+   Actions → Variables**, con la ruta del servidor donde se guardará `.env` (por ejemplo,
+   `/opt/steam-models`). `GITHUB_TOKEN` lo pone GitHub automáticamente. **No** hace falta
+   `DB_CONNECTION_STRING`.
 2. Haz un push a `main`, o ejecuta el workflow a mano en **Actions → CI/CD Pipeline - Steam
    Sentiment Models → Run workflow**. La primera construcción tarda unos 10–15 minutos.
 
-El despliegue automático usa los valores por defecto de la tabla de arriba (no lee un `.env`). Si
-alguna vez hiciera falta cambiarlos, se añade `-e "VARIABLE=valor"` al `docker run` del paso 5 del
-workflow.
+El workflow copia el secreto `APP_ENV_FILE` al directorio de despliegue con permisos restringidos y
+lo carga en el contenedor mediante `--env-file`. No guardes ese contenido en el repositorio.
 
 ## Opción B · A mano en el servidor (con `.env`)
 
